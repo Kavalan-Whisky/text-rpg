@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霧港燈塔・文字冒險RPG 📖｜原創台灣奇幻分支故事</title>
+<meta name="description" content="原創文字冒險RPG：霧港鎮燈塔熄滅，霧潮逼近。創角、屬性檢定、道具與金幣、隨機事件、多重結局與存檔。">
+<style>
+:root{--bg:#171a26;--bg2:#0e1018;--paper:#f7f0dc;--paper2:#efe3c2;--ink:#2b2418;--muted:#7a6f57;--line:#ddd0ab;--gold:#c9973f;--red:#b03a2e;--teal:#1f7a6d;--radius:16px;--shadow:0 10px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(120% 80% at 50% 0,#2b3350 0,var(--bg) 55%,var(--bg2) 100%);color:#ece5d3;line-height:1.65;min-height:100vh}
+button,input,select{font:inherit}.wrap{max-width:1060px;margin:0 auto;padding:0 12px 44px}
+header{padding:24px 0 8px;text-align:center}h1{margin:4px 0;font-size:clamp(26px,6vw,40px);letter-spacing:.05em}
+.sub{color:#c9c2ab;margin:0 auto;max-width:700px;font-size:14px}
+.panel{background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px;border:1px solid var(--line)}
+.panel h2{margin:0 0 10px;font-size:20px}
+.class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.class-card{border:2px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.45);cursor:pointer;text-align:left;color:var(--ink)}
+.class-card.selected{border-color:var(--gold);background:#fff8e1;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.class-card b{font-size:17px}.class-card p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+label.field{display:block;margin:12px 0 4px;font-weight:800}
+input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf4;color:var(--ink)}
+.btn{border:none;border-radius:12px;padding:11px 22px;font-weight:900;background:var(--gold);color:#2b1f05;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btn.secondary{background:#e8e0c8;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat-chip{background:rgba(43,36,24,.08);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700}
+.hpbar{flex:1 1 140px;height:14px;background:rgba(43,36,24,.15);border-radius:999px;overflow:hidden;min-width:120px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#b03a2e,#e67e22);transition:width .3s}
+.objective{margin-top:10px;background:rgba(31,122,109,.12);border-left:4px solid var(--teal);padding:8px 12px;border-radius:8px;font-size:14px}
+.story-title{font-size:clamp(21px,5vw,28px);margin:6px 0 4px}
+.story-text{font-size:17px;min-height:110px;white-space:pre-wrap;cursor:pointer}
+.choices{display:grid;gap:9px;margin-top:14px}
+.choice-btn{text-align:left;border:2px solid var(--line);background:#fffdf4;color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:15.5px}
+.choice-btn:hover:not(:disabled){border-color:var(--gold);background:#fff8e1}
+.choice-btn:disabled{opacity:.5;cursor:not-allowed}
+.choice-btn .tag{font-size:12px;color:var(--teal);font-weight:800}
+.choice-btn .lock{font-size:12px;color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.inv{display:flex;gap:8px;flex-wrap:wrap}
+.item-chip{background:#fffdf4;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700}
+.item-chip button{border:none;background:var(--teal);color:#fff;border-radius:999px;padding:1px 9px;margin-left:6px;cursor:pointer;font-size:12px}
+.save-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.save-row .grow{flex:1;min-width:130px}
+.small-btn{border:1px solid var(--line);background:#fffdf4;color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer}
+.small-btn:disabled{opacity:.45;cursor:not-allowed}
+.backlog{max-height:300px;overflow:auto;font-size:13.5px}
+.backlog div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.backlog b{color:#8a6d1f}
+.ach{display:grid;gap:6px;font-size:14px}
+.ach .done{color:var(--teal);font-weight:800}.ach .todo{color:var(--muted)}
+.progress{height:12px;background:rgba(43,36,24,.15);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.msg{min-height:24px;font-weight:800;color:#8a5a00;margin-top:8px}
+.hidden{display:none!important}
+footer{margin-top:26px;color:#a99f83;font-size:12.5px;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div style="font-size:44px">📖</div>
+<h1>霧港燈塔・文字冒險</h1>
+<p class="sub">原創台灣奇幻故事：霧港鎮的燈塔熄滅了三天，霧潮正一點一點吞掉街道。你是誰、帶著什麼、做什麼選擇，將決定這座小鎮——與你自己的結局。</p>
+</header>
+
+<section class="panel" id="creationPanel">
+<h2>🧭 創建角色</h2>
+<label class="field" for="nameInput">名字</label>
+<input type="text" id="nameInput" maxlength="12" value="阿霧" placeholder="輸入你的名字">
+<label class="field">職業（影響屬性與起始道具）</label>
+<div class="class-grid" id="classGrid"></div>
+<label class="field" for="bgSelect">出身背景</label>
+<select id="bgSelect"></select>
+<div class="toolbar">
+<button class="btn" id="startBtn">▶ 開始冒險</button>
+<button class="btn secondary hidden" id="continueBtn">↩ 繼續自動存檔</button>
+</div>
+<p style="font-size:13px;color:var(--muted)">屬性檢定：屬性＋1d6 ≥ 難度即成功；部分道具會提供檢定加成。體力歸零將迎來壞結局。共有 5 種結局等你收集。</p>
+</section>
+
+<div id="gameArea" class="hidden">
+<section class="panel">
+<div class="stats" id="statsBar"></div>
+<div class="objective" id="objective"></div>
+<div class="msg" id="gameMsg"></div>
+<h2 class="story-title" id="storyTitle"></h2>
+<div class="story-text" id="storyText" title="點一下顯示全文"></div>
+<div class="choices" id="choices"></div>
+</section>
+
+<div class="grid">
+<section class="panel"><h2>🎒 背包</h2><div class="inv" id="inventory"></div>
+<p style="font-size:13px;color:var(--muted)">藥草、乾糧可點擊使用回復體力；武器與護符等道具會自動提供檢定加成。</p></section>
+<section class="panel"><h2>💾 存檔</h2><div id="saveSlots"></div>
+<p style="font-size:13px;color:var(--muted)">每次選擇後自動存檔；另有 3 個手動存檔欄位（localStorage）。</p></section>
+</div>
+
+<div class="grid">
+<section class="panel"><h2>🏆 結局與成就</h2><div id="achievements"></div></section>
+<section class="panel"><h2>⚙️ 設定與回顧</h2>
+<div class="toolbar" style="margin-top:0">
+<button class="small-btn" id="typingBtn">打字效果：開</button>
+<button class="small-btn" id="muteBtn">音效：開</button>
+<button class="small-btn" id="randomBtn">隨機事件：開</button>
+<button class="small-btn" id="backlogBtn">📜 回顧紀錄</button>
+<button class="small-btn" id="restartBtn">↺ 回到創角</button>
+</div>
+<div class="backlog hidden" id="backlog" style="margin-top:10px"></div>
+</section>
+</div>
+</div>
+
+<footer>
+<p>免責聲明：本頁故事、人物與地名皆為原創虛構，如有雷同純屬巧合；為非營利、僅供教育與娛樂用途。存檔與成就僅儲存在你的瀏覽器 localStorage，不會上傳。</p>
+<p>霧港燈塔・文字冒險RPG（單機版）</p>
+</footer>
+</div>
+<script>
+'use strict';
+/* ===== 基礎資料 ===== */
+var STAT_LABEL={str:'力量',int:'智慧',cha:'魅力',luck:'運氣'};
+var CLASSES={
+  swordsman:{name:'劍士',desc:'力量+3、體力+6，起始道具：鐵劍',stats:{str:3},hp:6,gold:0,item:'鐵劍'},
+  mage:{name:'術士',desc:'智慧+4，起始道具：咒符書',stats:{int:4},hp:0,gold:0,item:'咒符書'},
+  ranger:{name:'遊俠',desc:'力量+1、魅力+1、運氣+2，起始道具：獵弓',stats:{str:1,cha:1,luck:2},hp:2,gold:0,item:'獵弓'},
+  merchant:{name:'商人',desc:'魅力+3、金幣+40，起始道具：算盤',stats:{cha:3},hp:0,gold:40,item:'算盤'}
+};
+var BACKGROUNDS={
+  fisher:{name:'漁村子弟',desc:'運氣+1、體力+2',stats:{luck:1},hp:2,gold:0},
+  academy:{name:'書院學子',desc:'智慧+2、魅力+1',stats:{int:2,cha:1},hp:0,gold:0},
+  mountain:{name:'山民之後',desc:'力量+2、運氣+1',stats:{str:2,luck:1},hp:0,gold:0},
+  tea:{name:'茶行夥計',desc:'魅力+2、金幣+20',stats:{cha:2},hp:0,gold:20}
+};
+var ITEMS={
+  '鐵劍':{desc:'力量檢定+2',bonus:{str:2}},
+  '咒符書':{desc:'智慧檢定+2',bonus:{int:2}},
+  '獵弓':{desc:'力量+1、運氣+1',bonus:{str:1,luck:1}},
+  '算盤':{desc:'魅力檢定+2',bonus:{cha:2}},
+  '護符':{desc:'運氣檢定+2',bonus:{luck:2}},
+  '地圖':{desc:'智慧檢定+1',bonus:{int:1}},
+  '潮汐鑰匙':{desc:'開啟霧門的鑰匙'},
+  '燈油':{desc:'點亮潮汐燈所需的特製燈油'},
+  '潮汐之心':{desc:'傳說中能與霧對話的寶石'},
+  '珍珠':{desc:'可賣個好價錢'},
+  '藍玻璃珠':{desc:'海邊撿到的小東西'},
+  '藥草':{desc:'使用回復體力 8',usable:true,heal:8,consumable:true},
+  '乾糧':{desc:'使用回復體力 4',usable:true,heal:4,consumable:true}
+};
+var ENDINGS={good:'好結局・燈塔重明',normal:'普通結局・離開霧港',bad:'壞結局・霧中沉眠',hidden:'隱藏結局・與霧對話',guardian:'守護結局・新守塔人'};
+var ACHIEVEMENTS=[
+  {id:'first_step',name:'初來乍到',desc:'造訪 10 個場景'},
+  {id:'explorer',name:'霧港探險家',desc:'造訪 30 個場景'},
+  {id:'wanderer',name:'踏遍霧港',desc:'造訪 50 個場景'},
+  {id:'collector',name:'收藏家',desc:'同時持有 6 種道具'},
+  {id:'lucky',name:'命運眷顧',desc:'通過 10 次屬性檢定'},
+  {id:'rich',name:'小有積蓄',desc:'持有 100 金幣'},
+  {id:'first_ending',name:'故事的終章',desc:'達成任一結局'},
+  {id:'hidden_ending',name:'霧的秘密',desc:'達成隱藏結局'},
+  {id:'all_endings',name:'全結局收集',desc:'收集全部 5 種結局'}
+];
+/* ===== 劇情節點（全原創）c:[選項,前往,選項設定] ===== */
+var NODE_LIST=[
+{id:'start',t:'霧港鎮口',x:'霧港鎮的燈塔已經熄滅三天了。\n\n每到黃昏，帶著鹹味的白霧就從海面爬上街道，吞掉路燈、屋簷，最後連自己的影子都看不見。鎮上的人說，霧裡有東西在走動；也有人說，那只是潮汐燈熄滅後，霧「忘記了回家的路」。\n\n你站在鎮口的石碑前，背包裡只有一點盤纏，和一個不肯離開的理由。',c:[
+ ['走向碼頭，看看海','harbor'],['去市集打聽消息','market'],['先到客棧落腳','inn']]},
+{id:'harbor',t:'霧港碼頭',x:'漁船在霧裡輕輕碰撞，發出空洞的木頭聲。老漁夫們把漁網收得很緊，彷彿怕霧會把網也帶走。\n\n遠處的燈塔只剩一個黑影，塔頂沒有光。',c:[
+ ['去碼頭邊找活或搭船','dock'],['沿海岸去沙灘','beach'],['往燈塔方向走','lighthouse_path',{travel:true}],
+ ['拜訪鎮長老','elder'],['回市集','market']]},
+{id:'dock',t:'碼頭工寮',x:'工頭阿海正指揮人搬一箱箱鹹魚。他瞄了你一眼：「手腳俐落的話，幫忙搬貨，一趟十二個銅板。不過霧裡幹活，腿軟可別怪我。」',c:[
+ ['幫忙搬貨賺錢（體力-2，金幣+12）','dock',{fx:{hp:-2,gold:12}}],
+ ['問搭船出海的事','boat'],['去倉庫看看','warehouse'],['回碼頭','harbor']]},
+{id:'boat',t:'小船與船夫',x:'船夫老柯守著一艘漆成藍色的小船。「霧這麼大還想出海？去霧外小島的話，三十個銅板。先說好，霧裡聽到有人喊你名字，不要回頭。」',c:[
+ ['付 30 金幣，搭船去小島','island',{reqGold:30,fx:{gold:-30},travel:true}],
+ ['跟老柯聊聊霧的事','ferryman'],['回碼頭工寮','dock']]},
+{id:'island',t:'霧外小島',x:'小島意外的安靜，霧在島的邊緣停住，像被什麼擋在外面。島中央有一座小小的石祠，供著一顆潮汐形狀的石頭。',c:[
+ ['走進石祠','island_shrine'],['在島上採藥草','island',{fx:{item:'藥草',flag:'islandHerb'},hideFlag:'islandHerb', } ,],
+ ['搭船回霧港','harbor',{travel:true}]]},
+{id:'island_shrine',t:'潮汐石祠',x:'石祠的牆上刻著一行小字：「霧不是敵人，是迷路的海。能聽懂它的人，手心會有潮汐的紋路。」\n\n供桌下似乎藏著什麼，微微發著藍光。',c:[
+ ['仔細解讀刻文與機關','island_shrine',{check:['int',11],fail:'你盯著刻文看了半天，只覺得眼睛發酸。',fx:{item:'潮汐之心',flag:'gotTideHeart'},hideFlag:'gotTideHeart'}],
+ ['向石祠祈禱','island_shrine',{fx:{hp:4,flag:'prayed'},hideFlag:'prayed'}],
+ ['回小島岸邊','island']]},
+{id:'beach',t:'灰沙灘',x:'沙灘上散落著被潮水沖上來的東西：破漁網、貝殼、還有一些不屬於這裡的舊木牌，上面刻著看不懂的符號。',c:[
+ ['去潮間帶看看','tidepool'],['沿峭壁小路走','cliff',{travel:true}],
+ ['往潮汐洞窟方向','tide_cave_entry'],['回碼頭','harbor']]},
+{id:'tidepool',t:'潮間帶',x:'退潮後的水窪像一面面小鏡子，映著灰白的天空。一隻寄居蟹拖著藍玻璃珠的殼，慢吞吞地爬過你的腳邊。',c:[
+ ['撿起藍玻璃珠','tidepool',{fx:{item:'藍玻璃珠'},hideFlag:'gotBead'}],
+ ['翻找水窪（運氣檢定）','tidepool',{check:['luck',10],fail:'只翻到一手沙和一隻受驚的螃蟹。',fx:{item:'珍珠'},hideFlag:'gotPearl'}],
+ ['回沙灘','beach']]},
+{id:'market',t:'霧港市集',x:'市集比往常冷清。攤販們把燈籠掛得比平常多，笑聲卻比平常少。賣魚的阿珠姨說：「燈塔再不亮，魚都不敢靠岸了。」',c:[
+ ['逛逛攤位','market_stall'],['去鐵匠鋪','blacksmith'],['去藥草店','herbalist'],
+ ['去茶館聽消息','tea_house'],['去冒險者公會','guild'],['去書院','school'],
+ ['等夜市開張','night_market'],['回碼頭','harbor']]},
+{id:'market_stall',t:'雜貨攤',x:'攤主把一張手繪的霧港地圖攤開：「這可是我阿公畫的，連霧裡的路都標了。十五個銅板，買不了吃虧。」',c:[
+ ['買地圖（15 金幣）','market_stall',{reqGold:15,fx:{gold:-15,item:'地圖'},hideItem:'地圖'}],
+ ['賣掉珍珠（+35 金幣）','market_stall',{reqItem:'珍珠',fx:{removeItem:'珍珠',gold:35}}],
+ ['回市集','market']]},
+{id:'night_market',t:'霧港夜市',x:'夜幕降臨，夜市的燈籠一盞盞亮起，霧在燈光邊緣徘徊，像一群不敢靠近的野獸。烤魷魚的香氣和算命攤的鈴聲混在一起。',c:[
+ ['去算命攤','fortune_teller'],['吃點小吃（8 金幣，體力+6）','night_market',{reqGold:8,fx:{gold:-8,hp:6}}],
+ ['回市集','market']]},
+{id:'fortune_teller',t:'算命攤',x:'算命的婆婆眼睛蒙著布，手卻準確地指向你：「年輕人，你手心有潮汐紋。霧在等你，但等你的不只是霧。護符一個，二十銅板，保你聽見不該聽的聲音時，還記得自己的名字。」',c:[
+ ['買護符（20 金幣）','fortune_teller',{reqGold:20,fx:{gold:-20,item:'護符'},hideItem:'護符'}],
+ ['請婆婆免費指點（魅力檢定）','fortune_teller',{check:['cha',11],fail:'婆婆搖搖頭：「緣分未到。」',fx:{item:'護符'},hideItem:'護符'}],
+ ['回夜市','night_market']]},
+{id:'blacksmith',t:'鐵匠鋪',x:'鐵匠大山把燒紅的鐵條浸入水桶，白煙和霧混在一起，分不清哪個是哪個。「燈塔熄了之後，來打刀的人變多了。大家都怕霧裡的東西。」',c:[
+ ['買鐵劍（40 金幣）','blacksmith',{reqGold:40,fx:{gold:-40,item:'鐵劍'},hideItem:'鐵劍'}],
+ ['幫忙拉風箱（力量檢定，成功賺 15 金幣）','blacksmith',{check:['str',10],fail:'你拉得滿頭大汗，大山笑著搖頭。',fx:{gold:15}}],
+ ['回市集','market']]},
+{id:'herbalist',t:'藥草店',x:'藥草店的櫃子裡曬著艾草、魚腥草和不知名的海藻。老闆娘阿蕙說：「霧傷肺，多喝點熱的。藥草一包十五，乾糧五個銅板。」',c:[
+ ['買藥草（15 金幣）','herbalist',{reqGold:15,fx:{gold:-15,item:'藥草'}}],
+ ['買乾糧（5 金幣）','herbalist',{reqGold:5,fx:{gold:-5,item:'乾糧'}}],
+ ['回市集','market']]},
+{id:'tea_house',t:'聽潮茶館',x:'茶館裡坐滿了躲霧的人。說書人正講到精彩處：「……那守塔人老陳啊，三天前上塔之後，就再也沒下來。有人說他在塔頂點了燈，只是那光，是給霧看的。」',c:[
+ ['請說書人喝茶，打聽守塔人（魅力檢定）','tea_house',{check:['cha',9],fail:'說書人忙著收打賞，沒空理你。',fx:{flag:'keeperTrust'}}],
+ ['喝杯熱茶休息（5 金幣，體力+4）','tea_house',{reqGold:5,fx:{gold:-5,hp:4}}],
+ ['回市集','market']]},
+{id:'inn',t:'望海客棧',x:'客棧的招牌在霧裡若隱若現。櫃檯後的老闆娘抬起頭：「住店一晚十個銅板，熱水管夠。半夜聽到霧裡有人敲窗，別開。」',c:[
+ ['住一晚，回復全部體力（10 金幣）','inn',{reqGold:10,fx:{gold:-10,hp:999}}],
+ ['跟老闆娘聊聊','innkeeper'],['去市集','market'],['去碼頭','harbor']]},
+{id:'innkeeper',t:'客棧老闆娘',x:'老闆娘擦著杯子說：「守塔人老陳是我表哥。他上塔前把一封信留在我這，說如果三天沒下來，就交給『手心有潮汐紋的人』。……你的手，借我看一下？」',c:[
+ ['伸出手心','innkeeper',{fx:{flag:'keeperTrust'},hideFlag:'keeperTrust'}],
+ ['問燈塔的事','innkeeper',{fx:{flag:'heardLighthouse'},hideFlag:'heardLighthouse'}],
+ ['回客棧大廳','inn']]},
+{id:'elder',t:'長老家',x:'長老坐在門廊上，望著看不見的海。他的拐杖上刻著潮汐的紋路，和你手心的一模一樣。\n\n「你來了。」他說，彷彿等了很久。',c:[
+ ['聽長老說明燈塔的事','elder_story'],
+ ['把燈油交給長老','elder',{reqItem:'燈油',reqFlag:'elderQuest',fx:{item:'潮汐鑰匙',flag:'gotKey'},hideFlag:'gotKey'}],
+ ['回碼頭','harbor']]},
+{id:'elder_story',t:'長老的故事',x:'「潮汐燈不是普通的燈，」長老說，「它燒的是特製燈油，照的是霧的路。燈熄了，霧就迷路了，越積越厚。\n\n倉庫裡還存著一桶燈油，但霧門需要潮汐鑰匙才能開——鑰匙在我這，可我老了，爬不上塔。你幫我取燈油來，我把鑰匙交給你。或者……你也可以自己想辦法，霧港的秘密不只一條路。」',c:[
+ ['接受委託：去倉庫取燈油','harbor',{fx:{flag:'elderQuest'}}],
+ ['問其他取得鑰匙的方法','elder_story',{fx:{flag:'heardCave'},hideFlag:'heardCave'}],
+ ['回長老家門口','elder']]},
+{id:'library',t:'鎮立圖書室',x:'圖書室裡瀰漫著舊紙和海鹽的味道。管理員在櫃檯後打盹，書架深處有一扇不起眼的小門。',c:[
+ ['查閱霧港地方誌（智慧檢定）','library',{check:['int',9],fail:'你翻了半天，只找到漁獲紀錄。',fx:{flag:'heardCave'}}],
+ ['推開書架後的小門','library_secret'],['回市集','market']]},
+{id:'library_secret',t:'圖書室密室',x:'密室裡只有一張桌子、一本航海日誌，和一幅畫著霧中城市的圖。日誌最後一頁寫著：「霧母不是神，是所有迷路之海的總和。給它一盞燈，它就回家；給它一個名字，它就留下。」',c:[
+ ['讀完日誌（智慧+1）','library_secret',{fx:{stat:['int',1],flag:'readJournal'},hideFlag:'readJournal'}],
+ ['回圖書室','library']]},
+{id:'school',t:'霧港書院',x:'書院的孩子們在院子裡玩「躲霧」的遊戲，笑聲清脆。老師說：「霧再不散，孩子們都要忘記天空的顏色了。」',c:[
+ ['教孩子們認字（魅力檢定，成功賺 10 金幣）','school',{check:['cha',9],fail:'孩子們只想玩躲霧，你被拉去當鬼。',fx:{gold:10}}],
+ ['去圖書室','library'],['回市集','market']]},
+{id:'lighthouse_path',t:'燈塔小徑',x:'小徑兩旁的石燈籠全熄了。越往上走，霧越濃，腳步聲像被什麼吞掉一樣。路邊的告示牌寫著：「霧門之前，勿回頭。」',c:[
+ ['走到燈塔門前','lighthouse_door'],['轉往霧門','mist_gate',{travel:true}],
+ ['下山回碼頭','harbor',{travel:true}]]},
+{id:'lighthouse_door',t:'燈塔門前',x:'燈塔的鐵門半掩著，門軸發出細細的呻吟。門內的樓梯向上沒入黑暗，隱約有海浪聲從塔頂傳來——但塔頂不該有海。',c:[
+ ['推門進入燈塔','lighthouse_inside'],['敲門喊守塔人的名字','lighthouse_door',{check:['cha',10],fail:'只有霧回應你，像一聲嘆息。',fx:{flag:'keeperTrust'}}],
+ ['回燈塔小徑','lighthouse_path']]},
+{id:'lighthouse_inside',t:'燈塔內部',x:'塔內的牆上掛滿了歷代守塔人的照片，每一張的背景都有霧，霧的形狀卻各不相同。樓梯盤旋而上，通往守塔人的房間和塔頂的鐘樓。',c:[
+ ['去守塔人的房間','keeper_room'],['上鐘樓','bell_tower'],['離開燈塔','lighthouse_door']]},
+{id:'keeper_room',t:'守塔人的房間',x:'房間收拾得很整齊，桌上放著一杯早已冷透的茶，和一本攤開的日記：「第三天，霧在塔外敲門。它說它只是想回家。我決定上塔頂，陪它等一盞燈。」\n\n日記之後，再無下文。',c:[
+ ['讀完日記','keeper_room',{fx:{flag:'keeperTrust'},hideFlag:'keeperTrust'}],
+ ['搜尋抽屜（運氣檢定）','keeper_room',{check:['luck',10],fail:'抽屜裡只有舊電池和一截蠟燭。',fx:{item:'乾糧'},hideFlag:'keeperDrawer'}],
+ ['回燈塔內部','lighthouse_inside']]},
+{id:'bell_tower',t:'燈塔鐘樓',x:'大鐘懸在塔頂，霧從四面八方湧來，在鐘身周圍緩緩旋轉，像一條看不見的河。從這裡望出去，霧港只剩下零星的燈火。\n\n再往上，就是潮汐燈所在的燈室——但通往燈室的門，被霧「堵」住了。',c:[
+ ['敲響大鐘','bell_tower',{check:['str',11],fail:'鐘聲悶悶的，霧只是晃了晃。',fx:{flag:'rangBell'},hideFlag:'rangBell'}],
+ ['回燈塔內部','lighthouse_inside']]},
+{id:'tide_cave_entry',t:'潮汐洞窟入口',x:'洞口在峭壁下方，退潮時才露出來。洞裡傳來規律的水聲，像某種巨大生物的呼吸。牆上有人用炭筆寫：「鑰匙在最深處，膽子小的別進來。」',c:[
+ ['進入洞窟','cave_dark'],['回沙灘','beach']]},
+{id:'cave_dark',t:'洞窟暗道',x:'洞裡伸手不見五指，只有水滴聲在耳邊放大。你摸著濕滑的岩壁前進，腳下不時踩到冰涼的水窪。',c:[
+ ['摸黑前進（運氣檢定）','cave_pool',{check:['luck',9],fail:'你滑了一跤，撞得頭昏眼花。',failFx:{hp:-3},failTo:'cave_dark'}],
+ ['退回洞口','tide_cave_entry']]},
+{id:'cave_pool',t:'洞窟水池',x:'暗道盡頭是一座地下水池，水面泛著微弱的藍光。池底似乎沉著什麼東西，形狀像一把鑰匙。',c:[
+ ['潛入水池撈取（力量檢定）','cave_deep',{check:['str',10],fail:'水比想像中冷，你只好先上岸喘氣。',failFx:{hp:-2},failTo:'cave_pool'}],
+ ['沿岩壁去鐘乳石窟','grotto'],['回暗道','cave_dark']]},
+{id:'cave_deep',t:'水池深處',x:'池底的石台上，放著一把刻著潮汐紋的鑰匙——和長老說的一模一樣。原來潮汐鑰匙不只一把，或者，這才是真正的那一把。',c:[
+ ['取走潮汐鑰匙','cave_pool',{fx:{item:'潮汐鑰匙',flag:'gotKey'},hideFlag:'gotKey'}],
+ ['回水池邊','cave_pool']]},
+{id:'shrine_path',t:'神社參道',x:'參道兩旁的石燈籠難得還亮著，火光在霧裡暈成一團團橘色。鳥居的影子落在石階上，像一道門。',c:[
+ ['走進神社','shrine'],['轉往森林','forest',{travel:true}],['上山','mountain',{travel:true}],['回碼頭','harbor']]},
+{id:'shrine',t:'潮汐神社',x:'神社供奉的不是神明，而是一盞永遠不熄的小燈。巫女說，這盞燈照的是「回家的路」，所以霧從不進神社。',c:[
+ ['參拜小燈（體力+4）','shrine',{fx:{hp:4,flag:'shrinePray'},hideFlag:'shrinePray'}],
+ ['找神主聊聊','shrine_priest'],['回參道','shrine_path']]},
+{id:'shrine_priest',t:'神主',x:'神主是個笑瞇瞇的老人：「霧母啊，其實是個迷路的孩子。你要是見到它，別怕，也別想著打敗它——給它一盞燈，或者，給它一個名字。這護符你拿著，運氣會好一點。」',c:[
+ ['收下護符','shrine_priest',{fx:{item:'護符'},hideItem:'護符'}],
+ ['回神社','shrine']]},
+{id:'forest',t:'霧杉林',x:'高大的杉樹在霧裡只剩下輪廓，樹梢的水滴不時落下，像下著一場只屬於森林的雨。林間小路分岔，通往不同的地方。',c:[
+ ['去林間空地','forest_clearing'],['往河邊走','river',{travel:true}],
+ ['去神社參道','shrine_path'],['回市集','market',{travel:true}]]},
+{id:'forest_clearing',t:'林間空地',x:'空地中央有一棵被雷劈過的老樹，樹洞裡塞著獵人留下的補給。遠處傳來人聲，不像善類。',c:[
+ ['搜尋樹洞','forest_clearing',{fx:{item:'乾糧'},hideFlag:'treeHole'}],
+ ['循人聲走去','bandit'],['回森林','forest']]},
+{id:'bandit',t:'攔路的盜匪',x:'三個蒙面人從霧裡走出來，為首的說：「霧港的規矩，過路費二十。或者，你也可以試試看跑得比霧快。」',c:[
+ ['付 20 金幣過路費','forest',{reqGold:20,fx:{gold:-20}}],
+ ['出手教訓他們（力量檢定）','bandit_camp',{check:['str',12],fail:'寡不敵眾，你被推倒在泥裡，錢袋也被摸走了一部分。',failFx:{hp:-5,gold:-15},failTo:'forest'}],
+ ['說服他們放行（魅力檢定）','forest',{check:['cha',12],fail:'他們不為所動，步步逼近。',failTo:'bandit'}],
+ ['轉身逃回森林','forest']]},
+{id:'bandit_camp',t:'盜匪營地',x:'盜匪們被你打得四散，營地裡只剩一堆篝火和幾個木箱。箱子裡是他們從霧裡「撿」來的東西。',c:[
+ ['搜刮木箱','bandit_camp',{fx:{gold:45,item:'藥草'},hideFlag:'banditLoot'}],
+ ['回林間空地','forest_clearing']]},
+{id:'river',t:'霧河',x:'河水帶著霧緩緩流向海，河面上漂著不知從哪來的紙船，每一艘都寫著一個名字。你想起算命婆婆的話：霧裡聽到有人喊你名字，不要回頭。',c:[
+ ['沿河去橋邊','bridge'],['在河邊休息','river',{fx:{hp:3,flag:'riverRest'},hideFlag:'riverRest'}],
+ ['回森林','forest']]},
+{id:'bridge',t:'霧河橋',x:'石橋橫跨霧河，橋中央的石獅子嘴裡含著一顆石珠。橋那頭是農田和風車，霧在田野上鋪成一片白色的海。',c:[
+ ['過橋去農田','farm',{travel:true}],['找橋邊的渡船人','ferryman'],
+ ['回河邊','river'],['回碼頭','harbor',{travel:true}]]},
+{id:'ferryman',t:'渡船人老柯',x:'老柯蹲在橋邊抽菸：「我載人載了四十年，霧裡什麼都見過。記住三件事：聽到喊名字別回頭，看到燈別亂追，還有——霧母怕的不是光，是『被忘記』。」',c:[
+ ['請老柯指點（運氣+1）','ferryman',{fx:{stat:['luck',1],flag:'ferryAdvice'},hideFlag:'ferryAdvice'}],
+ ['回橋邊','bridge']]},
+{id:'mountain',t:'霧山登山口',x:'山路在霧裡時隱時現，路邊的里程碑刻著：「山頂觀星台，霧散時可見銀河。」',c:[
+ ['上山到營地','mountain_camp',{travel:true}],['去廢墟','ruins',{travel:true}],
+ ['去峭壁','cliff'],['回神社參道','shrine_path']]},
+{id:'mountain_camp',t:'山腰營地',x:'營地裡有獵人留下的火塘和乾柴。從這裡望下去，霧港像沉在牛奶裡的積木。',c:[
+ ['生火休息（體力+6）','mountain_camp',{fx:{hp:6,flag:'campRest'},hideFlag:'campRest'}],
+ ['登上山頂','summit'],['下山','mountain']]},
+{id:'summit',t:'霧山山頂',x:'山頂的風把霧吹開一角，你短暫地看見了海、燈塔，和霧的形狀——它像一條巨大的、迷路的河，正緩緩繞著霧港打轉。',c:[
+ ['去觀星台','observatory'],['回營地','mountain_camp']]},
+{id:'observatory',t:'觀星台',x:'觀星台的望遠鏡鏽跡斑斑，星圖牆上有人用粉筆寫：「霧的源頭不在海，在燈室。燈亮，霧歸海。」',c:[
+ ['研究星圖（智慧檢定）','observatory',{check:['int',10],fail:'星圖太複雜，你看得眼花。',fx:{flag:'readJournal'}}],
+ ['回山頂','summit'],['抄近路去廢墟','ruins']]},
+{id:'ruins',t:'山中廢墟',x:'廢墟是舊時代的瞭望站，石牆上爬滿藤蔓。門楣刻著：「看霧的人，終將被霧看見。」',c:[
+ ['進入廢墟大廳','ruins_hall'],['回登山口','mountain']]},
+{id:'ruins_hall',t:'廢墟大廳',x:'大廳中央有一座石台，台上放著三個陶罐，分別刻著「海」「燈」「名」。牆上的壁畫畫著一個人把燈舉向霧，霧退回海裡。',c:[
+ ['查看石台機關','ruins_puzzle'],['回廢墟外','ruins']]},
+{id:'ruins_puzzle',t:'三陶罐謎題',x:'陶罐的蓋子很緊，縫隙裡透出不同的氣味：海水、燈油，和……墨水。你想起日誌的話：給霧一盞燈，它就回家；給它一個名字，它就留下。',c:[
+ ['依序開啟「海」「燈」（智慧檢定）','ruins_puzzle',{check:['int',12],fail:'機關卡住了，陶罐紋絲不動。',fx:{gold:30,item:'藥草'},hideFlag:'ruinsLoot'}],
+ ['回大廳','ruins_hall']]},
+{id:'guild',t:'冒險者公會',x:'公會的佈告欄貼滿委託：找貓、護送、霧裡撈東西。櫃檯的接待員說：「最近最熱門的委託，是去倉庫確認燈油還在不在——沒人敢去。」',c:[
+ ['接下委託','guild_task'],['回市集','market']]},
+{id:'guild_task',t:'公會委託',x:'委託內容：去倉庫確認燈油存量，回報公會。報酬二十五個銅板，外加公會的敬意。',c:[
+ ['前往倉庫','warehouse'],['先回公會','guild']]},
+{id:'warehouse',t:'港口倉庫',x:'倉庫裡堆滿漁具和木箱，角落裡有一桶貼著「潮汐燈專用」的燈油，桶身微微發燙，像有生命一樣。\n\n門外傳來腳步聲——不知道是人，還是霧。',c:[
+ ['取走燈油','warehouse',{fx:{item:'燈油',flag:'gotOil'},hideFlag:'gotOil'}],
+ ['躲起來觀察（運氣檢定）','warehouse',{check:['luck',9],fail:'你撞翻了木箱，驚動了外面的東西，只好先撤。',failTo:'dock',fx:{flag:'warehouseSeen'}}],
+ ['去地下水道','sewer'],['回碼頭工寮','dock']]},
+{id:'sewer',t:'地下水道',x:'水道裡的水聲和海浪聲混在一起。牆上的水位線一層疊一層，最高的那層旁邊有人寫：「霧年，水淹到這裡。」',c:[
+ ['往深處走','sewer_king'],['回倉庫','warehouse']]},
+{id:'sewer_king',t:'水道深處',x:'深處住著一個自稱「水道王」的老人，他用撿來的東西搭了一座小城堡。「霧裡掉的東西都流到我這。想要什麼，拿故事來換——或者拿錢。」',c:[
+ ['用 25 金幣換一包藥草和乾糧','sewer_king',{reqGold:25,fx:{gold:-25,item:'藥草'},hideFlag:'sewerDeal'}],
+ ['講一個故事給他聽（魅力檢定）','sewer_king',{check:['cha',10],fail:'他打了個哈欠：「這故事霧都聽膩了。」',fx:{item:'珍珠'},hideFlag:'sewerStory'}],
+ ['回水道入口','sewer']]},
+{id:'farm',t:'霧田',x:'農田裡的稻子在霧裡低著頭，農夫阿土說：「霧再不散，今年的稻子都要發霉了。你要是能讓燈塔亮起來，全鎮都請你吃飯。」',c:[
+ ['幫忙農活（力量檢定，成功賺 15 金幣）','farm',{check:['str',9],fail:'你鋤草鋤到腰痠，阿土笑著請你喝茶。',fx:{gold:15}}],
+ ['去風車','windmill'],['去古井','old_well'],['回橋邊','bridge']]},
+{id:'windmill',t:'舊風車',x:'風車的葉片在霧裡緩緩轉動，發出規律的吱呀聲。從風車頂望出去，霧的邊緣像一堵牆，牆外是晴空。',c:[
+ ['爬上風車頂（力量檢定）','windmill',{check:['str',10],fail:'木梯太滑，你只好作罷。',fx:{flag:'sawFogEdge'}}],
+ ['回農田','farm']]},
+{id:'cliff',t:'海蝕峭壁',x:'峭壁下方是拍打岩石的海浪，霧從海面升起，在你腳邊繞圈。岩壁上有一個被海水掏空的石窟。',c:[
+ ['進入石窟','grotto'],['回沙灘','beach'],['去登山口','mountain']]},
+{id:'old_well',t:'古井',x:'古井的水面映不出天空，只映出霧。井邊的石碑寫著：「對井許願者，霧將記住你的名字。」',c:[
+ ['投一枚銅板許願（1 金幣，運氣檢定）','old_well',{reqGold:1,check:['luck',10],fail:'銅板沉入井底，什麼都沒發生。',fx:{gold:-1,hp:5},failFx:{gold:-1}}],
+ ['回農田','farm']]},
+{id:'grotto',t:'鐘乳石窟',x:'石窟裡的鐘乳石滴著水，每一滴都像敲在心上。石壁上有一幅古老的壁畫：一個人舉著燈，霧化成魚群，游回海裡。',c:[
+ ['臨摹壁畫（智慧檢定）','grotto',{check:['int',10],fail:'壁畫太模糊，你只記下大概。',fx:{flag:'readJournal'}}],
+ ['回峭壁','cliff'],['去洞窟水池','cave_pool']]},
+{id:'mist_gate',t:'霧門',x:'霧在這裡凝成一道真正的「門」：兩側是翻湧的白牆，中間是一條僅容一人通過的縫隙，縫隙深處傳來海浪和鐘聲。\n\n門上浮現潮汐紋的形狀——它在等一把鑰匙，或者一個夠膽的人。',c:[
+ ['用潮汐鑰匙開啟霧門','mist_city',{reqItem:'潮汐鑰匙',fx:{flag:'mistOpen'}}],
+ ['強行闖入霧門（力量檢定）','mist_city',{check:['str',13],fail:'霧把你推了回來，冰冷刺骨。',failFx:{hp:-6},failTo:'mist_gate'}],
+ ['退回燈塔小徑','lighthouse_path']]},
+{id:'mist_city',t:'霧中之城',x:'門後是一座由霧構成的城市：街道、屋簷、燈籠，全是半透明的白色。霧做的人影在街上走動，重複著霧港人日常的動作，像一場沒有聲音的戲。\n\n城市中央，有一座霧的燈塔，塔頂坐著一個小小的身影。',c:[
+ ['走向霧的燈塔','mist_throne'],['在霧街上探索（運氣檢定）','mist_city',{check:['luck',11],fail:'霧街繞來繞去，你回到了原地。',fx:{item:'珍珠'},hideFlag:'mistStreetLoot'}],
+ ['退回霧門外','mist_gate']]},
+{id:'mist_throne',t:'霧母',x:'塔頂的小小身影轉過頭來——那是一個由霧構成的孩子，眼睛是兩顆潮汐形狀的光點。\n\n「你手心有我的紋路，」它說，聲音像遠處的海，「我只是想回家，可是燈熄了，我找不到海。你是來趕我走的，還是來陪我的？」',c:[
+ ['舉起燈油：「我帶你回家。」','final_ascent',{reqItem:'燈油'}],
+ ['拿出潮汐之心與護符：「我聽得懂你。」','end_hidden',{reqItem:'潮汐之心',reqFlag:'gotTideHeart'}],
+ ['與霧母談判（魅力檢定）','final_ascent',{check:['cha',13],fail:'霧母搖搖頭，霧牆逼近，你只好先退開。',failFx:{hp:-4},failTo:'mist_city'}],
+ ['拔出武器攻擊霧母（力量檢定）','final_ascent',{check:['str',14],fail:'你的攻擊穿過霧身，冰冷反噬全身。',failFx:{hp:-8},failTo:'mist_city'}],
+ ['轉身逃離','mist_city',{fx:{hp:-3}}]]},
+{id:'final_ascent',t:'登上燈室',x:'霧緩緩讓開一條路，通往真正的燈塔塔頂。守塔人老陳靠在燈室門邊，像睡著了一樣，嘴角帶著笑——他陪霧等了三天。\n\n潮汐燈就在你面前，燈芯還留著一點餘溫。',c:[
+ ['走進燈室','final_choice'],['先喚醒老陳','final_ascent',{fx:{flag:'keeperTrust'},hideFlag:'keeperTrust'}]]},
+{id:'final_choice',t:'潮汐燈前',x:'潮汐燈的燈座刻著一行字：「點燈者，照霧歸海；留名者，與霧同住。」\n\n霧在塔外安靜地等待，像一個屏住呼吸的孩子。你的手放在燈芯旁——這一刻，整個霧港都在等你的決定。',c:[
+ ['點亮潮汐燈，送霧回家','end_good',{reqItem:'燈油',fx:{removeItem:'燈油'}}],
+ ['沒有燈油，試著用智慧修復燈芯','end_good',{check:['int',13],fail:'燈芯只亮了一瞬就熄了，霧湧了進來……',failTo:'end_bad'}],
+ ['留下來，成為新的守塔人','end_guardian',{reqFlag:'keeperTrust',reqText:'需要先了解守塔人的故事'}],
+ ['放下這一切，搭船離開霧港','end_normal'],
+ ['把名字刻在燈座上','end_hidden',{reqItem:'潮汐之心'}],['先退回霧中之城','mist_city']]},
+{id:'end_good',t:'好結局・燈塔重明',x:'潮汐燈亮起的那一刻，光不是射出去的，而是「流」出去的——像一條金色的河，牽著霧緩緩退回海裡。\n\n霧母在光裡向你揮手，化成一群銀色的魚，游向深海。天亮時，霧港第一次在三天後看見了太陽。老陳醒來，第一句話是：「燈亮了？那我可以退休了。」\n\n從此，霧港的孩子都知道：霧不是敵人，是迷路的海。而你的名字，被寫進了燈塔的日誌。',e:'good',c:[]},
+{id:'end_normal',t:'普通結局・離開霧港',x:'你搭上清晨第一班船，霧在船尾緩緩合攏，像一扇關上的門。\n\n霧港的故事還在繼續——燈塔或許會亮，或許不會；霧母或許還在等，或許已經找到別的路。你把這段經歷寫成信，寄給了遠方的朋友。\n\n有些故事，不需要你來寫結局。',e:'normal',c:[]},
+{id:'end_bad',t:'壞結局・霧中沉眠',x:'霧漫過你的腳踝、膝蓋、胸口，最後漫過眼睛。\n\n你聽見有人喊你的名字——那聲音很溫柔，像海在說晚安。你想回頭，卻已經分不清方向。\n\n霧港的街道上，從此多了一個在霧裡走動的人影。鎮上的人說，不要跟他說話，他還在找回家的路。',e:'bad',c:[]},
+{id:'end_hidden',t:'隱藏結局・與霧對話',x:'潮汐之心在你掌心發燙，護符輕輕作響。你聽懂了霧的語言——那不是語言，是潮汐的節奏，是所有迷路之海的心跳。\n\n「原來你也聽得懂，」霧母笑了，霧的城市開始發光，「那我不用回家了。家，就是有人聽得懂我的地方。」\n\n從此霧港多了一位「聽霧人」。霧不再吞掉街道，而是每天清晨準時退去，傍晚帶來魚群的消息。燈塔的燈依然亮著——不是為了趕霧，是為了歡迎它。',e:'hidden',c:[]},
+{id:'end_guardian',t:'守護結局・新守塔人',x:'你把背包放下，接過老陳手中的鑰匙串。\n\n「守塔人不只是點燈，」老陳說，「是陪霧等天亮的人。」\n\n從此，每當霧起，鎮上的人就知道塔頂有人醒著。你的日誌寫了一頁又一頁，霧母偶爾會坐在燈室外，聽你講鎮上的故事。\n\n這不是結局，是一個新的開始。',e:'guardian',c:[]},
+{id:'rand_merchant',t:'隨機事件・霧中商人',x:'霧裡傳來鈴鐺聲，一個推著小車的商人憑空出現：「霧裡的貨，霧外的價。藥草一包十個銅板，要嗎？」',c:[
+ ['買藥草（10 金幣）','__return',{reqGold:10,fx:{gold:-10,item:'藥草'}}],
+ ['婉拒，繼續趕路','__return']]},
+{id:'rand_beast',t:'隨機事件・霧獸',x:'一隻由霧構成的野獸擋在路中央，眼睛是兩點幽光。它沒有攻擊，只是盯著你，像在等你先開口。',c:[
+ ['輕聲安撫它（魅力檢定）','__return',{check:['cha',10],fail:'霧獸低吼一聲，擦過你的肩膀消失在霧裡，留下一陣刺骨的冷。',failFx:{hp:-3}}],
+ ['繞路而行（體力-2）','__return',{fx:{hp:-2}}]]},
+{id:'rand_rain',t:'隨機事件・霧雨',x:'霧裡下起細雨，每一滴都帶著海的味道。雨聲中，你彷彿聽見遠處有人在唱一首沒有歌詞的歌。',c:[
+ ['靜靜聽完這首歌（體力+3）','__return',{fx:{hp:3}}],
+ ['冒雨趕路','__return']]}
+];
+var NODES={};NODE_LIST.forEach(function(n){NODES[n.id]=n;});
+var RANDOM_NODES=['rand_merchant','rand_beast','rand_rain'];
+/* ===== 狀態、存檔、成就 ===== */
+var SAVE_KEY='text-rpg-saves-v1',META_KEY='text-rpg-meta-v1';
+function loadJSON(k,fb){try{return JSON.parse(localStorage.getItem(k))||fb;}catch(e){return fb;}}
+var meta=Object.assign({endings:[],achievements:[],muted:false,typing:true},loadJSON(META_KEY,{}));
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}}
+var G=null,selClass='swordsman',typeTimer=null,lastStoryKey='';
+function nextRandom(){
+  G.rngState=(G.rngState+0x6D2B79F5)|0;
+  var t=Math.imul(G.rngState^G.rngState>>>15,1|G.rngState);
+  t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296;
+}
+function setSeed(n){if(G)G.rngState=n>>>0;}
+function newGame(name,cls,bg){
+  if(!CLASSES[cls])cls='swordsman';
+  if(!BACKGROUNDS[bg])bg='fisher';
+  var c=CLASSES[cls],b=BACKGROUNDS[bg];
+  var stats={str:5,int:5,cha:5,luck:5};
+  [c.stats,b.stats].forEach(function(m){Object.keys(m).forEach(function(k){stats[k]+=m[k];});});
+  G={name:(name||'阿霧').slice(0,12),cls:cls,bg:bg,stats:stats,
+     maxHp:20+c.hp+b.hp,hp:20+c.hp+b.hp,gold:30+c.gold+b.gold,
+     items:['藥草',c.item],flags:{},node:'start',visited:{start:true},
+     backlog:[{title:NODES.start.t,text:NODES.start.x,choice:'（故事開始）'}],
+     checksPassed:0,checksTotal:0,over:false,ending:null,pendingReturn:null,
+     randomEvents:true,message:'',rngState:(Date.now()%2147483647)>>>0};
+  autosave();checkAchievements();render();
+  return G;
+}
+function hasItem(name){return G&&G.items.indexOf(name)>=0;}
+function addItem(name){
+  var it=ITEMS[name];
+  if(it&&!it.consumable&&hasItem(name))return false;
+  G.items.push(name);return true;
+}
+function removeItem(name){var i=G.items.indexOf(name);if(i>=0)G.items.splice(i,1);}
+function applyFx(fx){
+  var msgs=[];
+  if(!fx)return msgs;
+  if(fx.hp){G.hp=Math.max(0,Math.min(G.maxHp,G.hp+fx.hp));msgs.push(fx.hp>0?'體力回復':'體力 '+fx.hp);}
+  if(fx.gold){G.gold=Math.max(0,G.gold+fx.gold);msgs.push('金幣 '+(fx.gold>0?'+':'')+fx.gold);}
+  if(fx.item&&addItem(fx.item))msgs.push('獲得道具：'+fx.item);
+  if(fx.removeItem)removeItem(fx.removeItem);
+  if(fx.flag)G.flags[fx.flag]=true;
+  if(fx.stat){G.stats[fx.stat[0]]+=fx.stat[1];msgs.push(STAT_LABEL[fx.stat[0]]+' +'+fx.stat[1]);}
+  return msgs;
+}
+function itemBonus(stat){
+  var sum=0;
+  G.items.forEach(function(name){var it=ITEMS[name];if(it&&it.bonus&&it.bonus[stat])sum+=it.bonus[stat];});
+  return sum;
+}
+function rollCheck(stat,dc){
+  var die=1+Math.floor(nextRandom()*6);
+  var bonus=itemBonus(stat);
+  var total=G.stats[stat]+bonus+die;
+  return{stat:stat,dc:dc,die:die,bonus:bonus,total:total,success:total>=dc};
+}
+function availableChoices(){
+  if(!G||G.over)return[];
+  var node=NODES[G.node];
+  return node.c.filter(function(ch){
+    var o=ch[2]||{};
+    if(o.hideFlag&&G.flags[o.hideFlag])return false;
+    if(o.hideItem&&hasItem(o.hideItem))return false;
+    return true;
+  }).map(function(ch){
+    var o=ch[2]||{},locked=false,reason='';
+    if(o.reqItem&&!hasItem(o.reqItem)){locked=true;reason='需要道具：'+o.reqItem;}
+    else if(o.reqGold&&G.gold<o.reqGold){locked=true;reason='需要 '+o.reqGold+' 金幣';}
+    else if(o.reqFlag&&!G.flags[o.reqFlag]){locked=true;reason=o.reqText||'條件尚未達成';}
+    return{label:ch[0],to:ch[1],opts:o,locked:locked,reason:reason};
+  });
+}
+function moveTo(target,choiceLabel){
+  if(target==='__return')target=G.pendingReturn||'harbor',G.pendingReturn=null;
+  if(!NODES[target])target='harbor';
+  G.node=target;G.visited[target]=true;
+  var node=NODES[target];
+  G.backlog.push({title:node.t,text:node.x,choice:choiceLabel});
+  if(node.f&&!G.flags['fx_'+target]){G.flags['fx_'+target]=true;applyFx(node.f);}
+  if(G.hp<=0&&!node.e){
+    G.node='end_bad';G.visited.end_bad=true;
+    G.backlog.push({title:NODES.end_bad.t,text:NODES.end_bad.x,choice:'（體力耗盡）'});
+    node=NODES.end_bad;
+  }
+  if(node.e){
+    G.over=true;G.ending=node.e;
+    if(meta.endings.indexOf(node.e)<0)meta.endings.push(node.e);
+    saveMeta();beep(880);
+  }
+}
+function choose(index){
+  if(!G||G.over)return false;
+  var list=availableChoices(),ch=list[index];
+  if(!ch||ch.locked)return false;
+  var o=ch.opts,msgs=[],target=ch.to,success=true;
+  if(o.check){
+    var r=rollCheck(o.check[0],o.check[1]);
+    G.checksTotal++;
+    success=r.success;
+    msgs.push(STAT_LABEL[r.stat]+'檢定 '+(r.success?'成功':'失敗')+'（'+G.stats[r.stat]+(r.bonus?'+道具'+r.bonus:'')+'+擲骰'+r.die+'='+r.total+'，難度 '+r.dc+'）');
+    if(r.success){G.checksPassed++;msgs=msgs.concat(applyFx(o.fx));}
+    else{
+      if(o.fail)msgs.push(o.fail);
+      msgs=msgs.concat(applyFx(o.failFx));
+      target=o.failTo||G.node;
+    }
+  }else{
+    msgs=msgs.concat(applyFx(o.fx));
+  }
+  /* 隨機事件攔截（移動型選項） */
+  if(success&&o.travel&&G.randomEvents&&target!=='__return'&&NODES[target]&&!NODES[target].e
+     &&nextRandom()<0.18){
+    G.pendingReturn=target;
+    target=RANDOM_NODES[Math.floor(nextRandom()*RANDOM_NODES.length)];
+    msgs.push('霧裡似乎發生了什麼事……');
+  }
+  G.message=msgs.join('・');
+  moveTo(target,ch.label);
+  checkAchievements();autosave();beep(success?620:300);render();
+  return true;
+}
+function useItem(name){
+  if(!G||G.over)return false;
+  var it=ITEMS[name];
+  if(!it||!it.usable||!hasItem(name))return false;
+  removeItem(name);
+  G.hp=Math.min(G.maxHp,G.hp+it.heal);
+  G.message='使用'+name+'，體力回復 '+it.heal;
+  autosave();render();
+  return true;
+}
+function objective(){
+  if(!G)return'';
+  if(G.over)return'故事已結束（'+ENDINGS[G.ending]+'）。可以回到創角，嘗試不同的選擇與結局。';
+  if(hasItem('潮汐鑰匙')&&hasItem('燈油'))return'目標：前往霧門（燈塔小徑），用潮汐鑰匙開啟，帶著燈油登上燈室。';
+  if(hasItem('潮汐鑰匙'))return'目標：取得燈油（港口倉庫），再前往霧門。';
+  if(hasItem('燈油'))return'目標：把燈油交給長老換取潮汐鑰匙，或自行尋找鑰匙（潮汐洞窟深處）。';
+  if(G.flags.elderQuest)return'目標：去港口倉庫取燈油，交給長老換取潮汐鑰匙。';
+  return'目標：打聽燈塔熄滅的原因——拜訪碼頭邊的長老，或在市集、茶館收集消息。';
+}
+function unlock(id){
+  if(meta.achievements.indexOf(id)>=0)return;
+  meta.achievements.push(id);saveMeta();
+  var a=ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];
+  if(a&&G)G.message=(G.message?G.message+'・':'')+'🏆 成就解鎖：'+a.name;
+}
+function checkAchievements(){
+  if(!G)return;
+  var visited=Object.keys(G.visited).length;
+  if(visited>=10)unlock('first_step');
+  if(visited>=30)unlock('explorer');
+  if(visited>=50)unlock('wanderer');
+  if(new Set(G.items).size>=6)unlock('collector');
+  if(G.checksPassed>=10)unlock('lucky');
+  if(G.gold>=100)unlock('rich');
+  if(meta.endings.length>=1)unlock('first_ending');
+  if(meta.endings.indexOf('hidden')>=0)unlock('hidden_ending');
+  if(meta.endings.length>=5)unlock('all_endings');
+}
+function progress(){
+  return{visited:G?Object.keys(G.visited).length:0,total:NODE_LIST.length,
+         endings:meta.endings.length,endingsTotal:Object.keys(ENDINGS).length};
+}
+function getSaves(){return loadJSON(SAVE_KEY,{});}
+function writeSave(slot){
+  var saves=getSaves();
+  saves[slot]={savedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(G))};
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(saves));}catch(e){}
+}
+function autosave(){if(G)writeSave('auto');}
+function save(slot){
+  if(!G||['slot1','slot2','slot3'].indexOf(slot)<0)return false;
+  writeSave(slot);G.message='已存檔到欄位 '+(slot.slice(-1));render();return true;
+}
+function load(slot){
+  var saves=getSaves(),entry=saves[slot];
+  if(!entry||!entry.state||!NODES[entry.state.node])return false;
+  G=entry.state;G.message='已讀取存檔';
+  lastStoryKey='';
+  render();return true;
+}
+function deleteSave(slot){
+  var saves=getSaves();
+  if(!saves[slot])return false;
+  delete saves[slot];
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(saves));}catch(e){}
+  render();return true;
+}
+function setTyping(v){meta.typing=!!v;saveMeta();render();}
+function setRandomEvents(v){if(G)G.randomEvents=!!v;render();}
+function validateGraph(){
+  var errors=[],reachable={},queue=['start'];
+  NODE_LIST.forEach(function(n){
+    if(!n.id||!n.t||!n.x)errors.push('node missing fields: '+n.id);
+    (n.c||[]).forEach(function(ch){
+      if(ch[1]!=='__return'&&!NODES[ch[1]])errors.push(n.id+' -> missing '+ch[1]);
+    });
+    if(!n.e&&!(n.c||[]).some(function(ch){var o=ch[2]||{};return !o.reqItem&&!o.reqGold&&!o.reqFlag&&!o.check;}))
+      errors.push(n.id+' has no unlocked exit');
+  });
+  while(queue.length){
+    var id=queue.shift();
+    if(reachable[id]||!NODES[id])continue;
+    reachable[id]=true;
+    NODES[id].c.forEach(function(ch){
+      if(ch[1]==='__return')queue.push('harbor');
+      else queue.push(ch[1]);
+      if(ch[2]&&ch[2].failTo)queue.push(ch[2].failTo);
+      if(ch[2]&&ch[2].travel)RANDOM_NODES.forEach(function(r){queue.push(r);});
+    });
+  }
+  var unreachable=NODE_LIST.map(function(n){return n.id;}).filter(function(id){return !reachable[id];});
+  return{nodeCount:NODE_LIST.length,endingCount:NODE_LIST.filter(function(n){return n.e;}).length,
+         errors:errors,unreachable:unreachable};
+}
+/* ===== 音效 ===== */
+var audioCtx=null;
+function beep(freq){
+  if(meta.muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=freq;o.type='sine';g.gain.value=0.05;
+    o.connect(g);g.connect(audioCtx.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.16);
+    o.stop(audioCtx.currentTime+0.18);
+  }catch(e){}
+}
+/* ===== 渲染 ===== */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function renderCreation(){
+  document.getElementById('classGrid').innerHTML=Object.keys(CLASSES).map(function(k){
+    var c=CLASSES[k];
+    return '<button class="class-card'+(selClass===k?' selected':'')+'" data-class="'+k+'"><b>'+c.name+'</b><p>'+c.desc+'</p></button>';
+  }).join('');
+  document.querySelectorAll('[data-class]').forEach(function(b){
+    b.addEventListener('click',function(){selClass=b.getAttribute('data-class');renderCreation();});
+  });
+  var bg=document.getElementById('bgSelect');
+  if(!bg.options.length){
+    bg.innerHTML=Object.keys(BACKGROUNDS).map(function(k){
+      return '<option value="'+k+'">'+BACKGROUNDS[k].name+'（'+BACKGROUNDS[k].desc+'）</option>';
+    }).join('');
+  }
+  document.getElementById('continueBtn').classList.toggle('hidden',!getSaves().auto);
+}
+function typeText(text){
+  var el=document.getElementById('storyText');
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+  if(!meta.typing){el.textContent=text;return;}
+  var i=0;el.textContent='';
+  typeTimer=setInterval(function(){
+    i+=2;el.textContent=text.slice(0,i);
+    if(i>=text.length){clearInterval(typeTimer);typeTimer=null;}
+  },18);
+}
+function render(){
+  renderCreation();
+  var inGame=!!G;
+  document.getElementById('creationPanel').classList.toggle('hidden',inGame);
+  document.getElementById('gameArea').classList.toggle('hidden',!inGame);
+  if(!inGame)return;
+  var node=NODES[G.node];
+  document.getElementById('statsBar').innerHTML=
+    '<span class="stat-chip">'+esc(G.name)+'・'+CLASSES[G.cls].name+'（'+BACKGROUNDS[G.bg].name+'）</span>'+
+    '<span class="stat-chip">❤️ '+G.hp+'/'+G.maxHp+'</span>'+
+    '<span class="hpbar"><i style="width:'+Math.round(G.hp/G.maxHp*100)+'%"></i></span>'+
+    '<span class="stat-chip">🪙 '+G.gold+'</span>'+
+    Object.keys(STAT_LABEL).map(function(k){
+      var b=itemBonus(k);
+      return '<span class="stat-chip">'+STAT_LABEL[k]+' '+G.stats[k]+(b?'（+'+b+'）':'')+'</span>';
+    }).join('');
+  document.getElementById('objective').textContent='🎯 '+objective();
+  document.getElementById('gameMsg').textContent=G.message||'';
+  document.getElementById('storyTitle').textContent=node.t;
+  var storyKey=G.node+'|'+G.backlog.length;
+  if(storyKey!==lastStoryKey){lastStoryKey=storyKey;typeText(node.x);}
+  var choicesEl=document.getElementById('choices');
+  if(G.over){
+    choicesEl.innerHTML='<button class="choice-btn" id="againBtn">↺ 回到創角，開始新的故事</button>';
+    document.getElementById('againBtn').addEventListener('click',restart);
+  }else{
+    choicesEl.innerHTML=availableChoices().map(function(ch,i){
+      var tag='';
+      if(ch.opts.check)tag=' <span class="tag">['+STAT_LABEL[ch.opts.check[0]]+'檢定・難度 '+ch.opts.check[1]+']</span>';
+      if(ch.locked)tag+=' <span class="lock">🔒 '+ch.reason+'</span>';
+      return '<button class="choice-btn" data-choice="'+i+'"'+(ch.locked?' disabled':'')+'>'+esc(ch.label)+tag+'</button>';
+    }).join('');
+    choicesEl.querySelectorAll('[data-choice]').forEach(function(b){
+      b.addEventListener('click',function(){choose(parseInt(b.getAttribute('data-choice'),10));});
+    });
+  }
+  document.getElementById('inventory').innerHTML=G.items.length?G.items.map(function(name){
+    var it=ITEMS[name]||{};
+    return '<span class="item-chip" title="'+(it.desc||'')+'">'+name+(it.desc?'（'+it.desc+'）':'')+
+      (it.usable&&!G.over?'<button data-use="'+name+'">使用</button>':'')+'</span>';
+  }).join(''):'<span style="color:var(--muted)">背包是空的</span>';
+  document.querySelectorAll('[data-use]').forEach(function(b){
+    b.addEventListener('click',function(){useItem(b.getAttribute('data-use'));});
+  });
+  var saves=getSaves();
+  function saveRow(slot,label,canSave){
+    var e=saves[slot];
+    var info=e?(NODES[e.state.node].t+'・'+e.state.name+'・'+new Date(e.savedAt).toLocaleString()):'（空）';
+    return '<div class="save-row"><span class="grow"><b>'+label+'</b> '+info+'</span>'+
+      (canSave?'<button class="small-btn" data-save="'+slot+'">存檔</button>':'')+
+      '<button class="small-btn" data-load="'+slot+'"'+(e?'':' disabled')+'>讀取</button>'+
+      (canSave?'<button class="small-btn" data-del="'+slot+'"'+(e?'':' disabled')+'>刪除</button>':'')+'</div>';
+  }
+  document.getElementById('saveSlots').innerHTML=
+    saveRow('auto','自動存檔',false)+saveRow('slot1','欄位 1',true)+
+    saveRow('slot2','欄位 2',true)+saveRow('slot3','欄位 3',true);
+  document.querySelectorAll('[data-save]').forEach(function(b){b.addEventListener('click',function(){save(b.getAttribute('data-save'));});});
+  document.querySelectorAll('[data-load]').forEach(function(b){b.addEventListener('click',function(){load(b.getAttribute('data-load'));});});
+  document.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deleteSave(b.getAttribute('data-del'));});});
+  var pr=progress();
+  document.getElementById('achievements').innerHTML=
+    '<p style="margin:0 0 6px">場景探索 '+pr.visited+' / '+pr.total+'（'+Math.round(pr.visited/pr.total*100)+'%）・結局收集 '+pr.endings+' / '+pr.endingsTotal+'</p>'+
+    '<div class="progress"><i style="width:'+Math.round(pr.visited/pr.total*100)+'%"></i></div>'+
+    '<p style="margin:10px 0 4px">'+Object.keys(ENDINGS).map(function(k){
+      return (meta.endings.indexOf(k)>=0?'✅ ':'⬜ ')+ENDINGS[k];
+    }).join('<br>')+'</p>'+
+    '<div class="ach">'+ACHIEVEMENTS.map(function(a){
+      var done=meta.achievements.indexOf(a.id)>=0;
+      return '<div class="'+(done?'done':'todo')+'">'+(done?'🏆':'🔒')+' '+a.name+' — '+a.desc+'</div>';
+    }).join('')+'</div>';
+  document.getElementById('typingBtn').textContent='打字效果：'+(meta.typing?'開':'關');
+  document.getElementById('muteBtn').textContent='音效：'+(meta.muted?'關':'開');
+  document.getElementById('randomBtn').textContent='隨機事件：'+(G.randomEvents?'開':'關');
+  document.getElementById('backlog').innerHTML=G.backlog.map(function(e){
+    return '<div><b>'+esc(e.title)+'</b> <span style="color:var(--muted)">← '+esc(e.choice)+'</span><br>'+esc(e.text)+'</div>';
+  }).join('');
+}
+function restart(){
+  G=null;lastStoryKey='';
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+  render();
+}
+document.getElementById('startBtn').addEventListener('click',function(){
+  newGame(document.getElementById('nameInput').value.trim()||'阿霧',selClass,document.getElementById('bgSelect').value);
+});
+document.getElementById('continueBtn').addEventListener('click',function(){load('auto');});
+document.getElementById('storyText').addEventListener('click',function(){
+  if(typeTimer&&G){clearInterval(typeTimer);typeTimer=null;document.getElementById('storyText').textContent=NODES[G.node].x;}
+});
+document.getElementById('typingBtn').addEventListener('click',function(){setTyping(!meta.typing);if(G){lastStoryKey='';render();}});
+document.getElementById('muteBtn').addEventListener('click',function(){meta.muted=!meta.muted;saveMeta();render();});
+document.getElementById('randomBtn').addEventListener('click',function(){setRandomEvents(!(G&&G.randomEvents));});
+document.getElementById('backlogBtn').addEventListener('click',function(){
+  document.getElementById('backlog').classList.toggle('hidden');
+});
+document.getElementById('restartBtn').addEventListener('click',restart);
+render();
+window.__app={
+  get state(){return G;},meta:meta,NODES:NODES,NODE_LIST:NODE_LIST,
+  CLASSES:CLASSES,BACKGROUNDS:BACKGROUNDS,ITEMS:ITEMS,ENDINGS:ENDINGS,
+  ACHIEVEMENTS:ACHIEVEMENTS,RANDOM_NODES:RANDOM_NODES,
+  SAVE_KEY:SAVE_KEY,META_KEY:META_KEY,
+  newGame:newGame,choose:choose,availableChoices:availableChoices,useItem:useItem,
+  save:save,load:load,deleteSave:deleteSave,getSaves:getSaves,
+  setSeed:setSeed,setTyping:setTyping,setRandomEvents:setRandomEvents,
+  validateGraph:validateGraph,objective:objective,progress:progress,
+  rollCheck:rollCheck,itemBonus:itemBonus,restart:restart,render:render
+};
+</script>
+</body>
+</html>
